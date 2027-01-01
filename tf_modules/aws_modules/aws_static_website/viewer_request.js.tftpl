@@ -1,0 +1,29 @@
+var SPA_MODE = ${spa_mode};
+var APEX_DOMAIN = '${domain_name}';
+
+function handler(event) {
+  var request = event.request;
+  var host = request.headers.host ? request.headers.host.value : '';
+
+  // www -> apex, so there is one canonical address
+  if (APEX_DOMAIN && host === 'www.' + APEX_DOMAIN) {
+    return {
+      statusCode: 301,
+      statusDescription: 'Moved Permanently',
+      headers: { location: { value: 'https://' + APEX_DOMAIN + request.uri } }
+    };
+  }
+
+  // Private S3 origins do not resolve folder indexes, so do it here
+  var lastSegment = request.uri.substring(request.uri.lastIndexOf('/') + 1);
+  if (lastSegment.indexOf('.') === -1) {
+    if (SPA_MODE) {
+      request.uri = '/index.html';
+    } else if (lastSegment === '') {
+      request.uri += 'index.html';
+    } else {
+      request.uri += '/index.html';
+    }
+  }
+  return request;
+}

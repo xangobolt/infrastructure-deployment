@@ -1,0 +1,27 @@
+# Terraform (lock files and terraform.tfvars ARE committed; never put secrets in tfvars)
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+plan.txt
+*.secret.tfvars
+crash.log
+tf_modules/**/function.zip
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Secrets
+**/.env
+**/.env.*
+**/*.pem
+**/*.p8
+**/*.key
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/
