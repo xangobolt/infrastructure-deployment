@@ -1,0 +1,46 @@
+# Copy to .github/workflows/deploy.yml in xangobolt/xmg-web.
+# Assumes `npm run build` writes a static site to BUILD_DIR.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  BUILD_DIR: out # Next.js static export; Vite and Astro use dist
+  S3_BUCKET: ${{ vars.S3_BUCKET }}
+  DISTRIBUTION_ID: ${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          PUBLIC_FORM_ENDPOINT: ${{ vars.PUBLIC_FORM_ENDPOINT }}
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: us-east-1
+      - name: Upload assets, then pages, then remove old files
+        run: |
+          test -f "$BUILD_DIR/index.html"
+          aws s3 sync "$BUILD_DIR" "s3://$S3_BUCKET" --exclude '*.html' --cache-control 'public,max-age=3600'
+          aws s3 sync "$BUILD_DIR" "s3://$S3_BUCKET" --exclude '*' --include '*.html' --cache-control 'public,max-age=0,must-revalidate'
+          aws s3 sync "$BUILD_DIR" "s3://$S3_BUCKET" --delete
+      - run: aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" --paths '/*'
