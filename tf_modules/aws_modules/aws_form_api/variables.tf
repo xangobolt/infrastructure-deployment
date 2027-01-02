@@ -9,7 +9,12 @@ variable "allowed_origins" {
 }
 
 variable "notify_email" {
-  description = "Inbox that receives submissions and alerts. Must be on domain_name, so it works while SES is in its sandbox."
+  description = "Inbox that receives submissions. Must be on domain_name, so it works while SES is in its sandbox."
+  type        = string
+}
+
+variable "alert_email" {
+  description = "Inbox that receives failure alerts. It must accept mail from outside the organization before it's set here: SNS stops sending to an address for 7 days after a bounce."
   type        = string
 }
 

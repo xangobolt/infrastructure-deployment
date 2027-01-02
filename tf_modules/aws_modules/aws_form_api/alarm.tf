@@ -7,7 +7,7 @@ resource "aws_sns_topic" "alerts" {
 resource "aws_sns_topic_subscription" "alerts" {
   topic_arn = aws_sns_topic.alerts.arn
   protocol  = "email"
-  endpoint  = var.notify_email
+  endpoint  = var.alert_email
 }
 
 resource "aws_cloudwatch_log_metric_filter" "errors" {

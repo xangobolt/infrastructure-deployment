@@ -55,6 +55,7 @@ module "forms" {
   name            = "xmg-web"
   allowed_origins = distinct([module.website.url, "https://${var.domain_name}"])
   notify_email    = var.notify_email
+  alert_email     = var.alert_email
   domain_name     = var.domain_name
   zone_id         = module.website.zone_id
 
