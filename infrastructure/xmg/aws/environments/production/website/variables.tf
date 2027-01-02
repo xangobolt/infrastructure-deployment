@@ -19,6 +19,11 @@ variable "spa_mode" {
 }
 
 variable "notify_email" {
-  description = "Inbox that receives website submissions and alerts."
+  description = "Inbox that receives website submissions."
+  type        = string
+}
+
+variable "alert_email" {
+  description = "Inbox that receives alerts when a website form fails."
   type        = string
 }

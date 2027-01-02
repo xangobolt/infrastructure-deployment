@@ -64,7 +64,7 @@ The site posts submissions and newsletter sign-ups to one address, `PUBLIC_FORM_
 | Submission | `xmg-web-submissions` | Yes, once `enable_custom_domain` is on. Replying goes to the sender. |
 | Newsletter | `xmg-web-subscribers` | No |
 
-- **After the first apply**, click the confirmation link AWS sends to `notify_email`. Until then, failure alerts don't arrive.
+- **After the first apply**, click the confirmation link AWS sends to `alert_email`. Until then, failure alerts don't arrive. That inbox must accept mail from outside the organization first: after a bounce, AWS stops sending to it for 7 days.
 - **If you get an alert**, check `xmg-web-submissions` in the AWS console. Entries are saved before they're emailed.
 - **Emails stay inside XMG**, so Amazon SES can stay in its sandbox. Sending the newsletter needs a separate service, or SES production access.
 - **These tables hold personal details.** Don't paste entries into issues or pull requests; this repo is public. To delete someone's data, remove their items from both tables. Backups keep deleted items for up to 35 days.
